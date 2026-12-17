@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinetixOps — Business & Studio Simulator</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #172033;
+      --surface-3: #1e293b;
+      --border: #263349;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --positive: #10b981;
+      --negative: #ef4444;
+      --warning: #f59e0b;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-edition {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .metric-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 6px 11px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+    }
+
+    .metric-chip .label {
+      color: var(--text-secondary);
+    }
+
+    .metric-chip .val {
+      font-weight: 600;
+    }
+
+    .pos { color: var(--positive); }
+    .neg { color: var(--negative); }
+    .warn { color: var(--warning); }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* BUTTONS */
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: #3b4d6b;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    button.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    button.btn-positive {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    button.btn-positive:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.22);
+    }
+
+    button.btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    button.btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* MAIN LAYOUT */
+    .app-shell {
+      flex: 1;
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr) 316px;
+      gap: 16px;
+    }
+
+    @media (max-width: 1180px) {
+      .app-shell {
+        grid-template-columns: 210px minmax(0, 1fr);
+      }
+      .aside-right {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        padding: 12px 14px;
+      }
+      .nav-stack {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .sidebar-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .nav-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      justify-content: flex-start;
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+      padding: 8px 11px;
+    }
+
+    .nav-item:hover:not(:disabled) {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    .nav-item.active {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+
+    .kv-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .kv-key {
+      color: var(--text-secondary);
+    }
+
+    /* WORKSPACE */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
+
+    .entity-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .badge-success {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .badge-neutral {
+      background: var(--surface-3);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .entity-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .entity-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .entity-meta {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12.5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .progress-fill.warn-fill {
+      background: var(--warning);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 210px;
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      display: block;
+    }
+
+    /* RIGHT PANEL: DECISION & LOGS */
+    .decision-card {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .decision-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fbbf24;
+    }
+
+    .decision-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .decision-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin: 6px 0 10px;
+    }
+
+    .decision-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 450px;
+      overflow-y: auto;
+    }
+
+    .feed-entry {
+      background: var(--surface-2);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .feed-entry.good { border-left-color: var(--positive); }
+    .feed-entry.bad { border-left-color: var(--negative); }
+    .feed-entry.warn { border-left-color: var(--warning); }
+
+    .feed-day {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* TABLE */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+    }
+
+    /* FOOTER & TOAST */
+    .statusbar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 50;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.good { border-left-color: var(--positive); }
+    .toast.bad { border-left-color: var(--negative); }
+    .toast.warn { border-left-color: var(--warning); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="13" width="5" height="8" rx="1.2" fill="#3b82f6" />
+          <rect x="10" y="8" width="5" height="13" rx="1.2" fill="#60a5fa" />
+          <rect x="17" y="4" width="4" height="17" rx="1.2" fill="#10b981" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">
+          <span id="companyNameDisplay">KinetixOps</span>
+          <span class="brand-edition">SIM</span>
+        </div>
+        <div class="brand-meta num" id="dayDisplay">Hari ke-1 • Minggu 1</div>
+      </div>
+    </div>
+
+    <div class="hud-group num">
+      <div class="metric-chip">
+        <span class="label">Kas</span>
+        <span class="val" id="cashDisplay">Rp 0</span>
+      </div>
+      <div class="metric-chip">
+        <span class="label">Recurring/Hr</span>
+        <span class="val pos" id="recurringDisplay">+Rp 0</span>
+      </div>
+      <div class="metric-chip">
+        <span class="label">Est. Net/Hr</span>
+        <span class="val" id="netDailyDisplay">Rp 0</span>
+      </div>
+      <div class="metric-chip">
+        <span class="label">Reputasi</span>
+        <span class="val" id="repDisplay">10</span>
+      </div>
+      <div class="metric-chip">
+        <span class="label">Morale</span>
+        <span class="val" id="moraleDisplay">85%</span>
+      </div>
+    </div>
+
+    <div class="action-group">
+      <button id="btnPause" onclick="setSpeed(0)">Pause</button>
+      <button id="btn1x" class="active" onclick="setSpeed(1)">1x</button>
+      <button id="btn2x" onclick="setSpeed(2)">2x</button>
+      <button onclick="saveGame(true)">Save</button>
+      <button onclick="exportSave()">Export</button>
+      <button class="btn-danger" onclick="resetGame()">Reset</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar-col">
+      <nav class="panel" aria-label="Menu Utama">
+        <div class="panel-header">
+          <span class="panel-title">Workspace</span>
+        </div>
+        <div class="nav-stack">
+          <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+          <button class="nav-item" data-tab="projects" onclick="switchTab('projects')">Proyek Klien</button>
+          <button class="nav-item" data-tab="products" onclick="switchTab('products')">Produk Digital</button>
+          <button class="nav-item" data-tab="team" onclick="switchTab('team')">Tim & SDM</button>
+          <button class="nav-item" data-tab="upgrades" onclick="switchTab('upgrades')">Infrastruktur</button>
+          <button class="nav-item" data-tab="loans" onclick="switchTab('loans')">Pinjaman Bank</button>
+          <button class="nav-item" data-tab="finance" onclick="switchTab('finance')">Buku Kas</button>
+        </div>
+      </nav>
+
+      <section class="panel num">
+        <div class="panel-header">
+          <span class="panel-title">Ringkasan Operasi</span>
+        </div>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-key">Kapasitas / Hari</span>
+            <strong id="dailyCapDisplay">0 pts</strong>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">Recurring Produk</span>
+            <span class="pos" id="sideRecurringDisplay">+Rp 0</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">Burn Rate / Hari</span>
+            <span class="neg" id="burnDisplay">Rp 0</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">Sisa Utang Bank</span>
+            <span class="warn" id="debtDisplay">Rp 0</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">Level Operasi</span>
+            <strong id="levelDisplay">Lv. 1</strong>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main-col" id="workspace"></main>
+
+    <aside class="aside-right">
+      <section class="panel">
+        <div id="activeEventContainer"></div>
+        <div class="panel-header">
+          <span class="panel-title">Activity Log</span>
+          <button style="padding: 4px 8px; font-size: 11.5px;" onclick="clearLogs()">Clear</button>
+        </div>
+        <div class="feed-list num" id="logList"></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="statusbar num">
+    <span id="statusTicker">Status: Ready</span>
+    <span id="saveStatus">Auto-save aktif</span>
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    const SAVE_KEY = "kinetixops_save_v2_loans";
+
+    const AVAILABLE_CONTRACTS = [
+      { id: "c1", title: "Landing Page UMKM", work: 24, reward: 3200000, repReq: 0, repGain: 3 },
+      { id: "c2", title: "Sistem Kasir Toko", work: 48, reward: 6500000, repReq: 5, repGain: 6 },
+      { id: "c3", title: "Aplikasi Booking Klinik", work: 85, reward: 12000000, repReq: 15, repGain: 10 },
+      { id: "c4", title: "Dashboard Analytics Logistik", work: 140, reward: 21500000, repReq: 28, repGain: 15 },
+      { id: "c5", title: "Platform SaaS Multi-Cabang", work: 220, reward: 36000000, repReq: 45, repGain: 22 }
+    ];
+
+    const PRODUCT_BLUEPRINTS = [
+      {
+        id: "p1",
+        name: "UI Kit & Template",
+        desc: "Paket komponen web siap pakai dengan biaya infrastruktur rendah.",
+        devWork: 36,
+        baseDailyRev: 260000,
+        maintDaily: 35000,
+        repReq: 0,
+        repGain: 4
+      },
+      {
+        id: "p2",
+        name: "Micro-SaaS Invoice",
+        desc: "Aplikasi penagihan & laporan berbasis langganan harian.",
+        devWork: 75,
+        baseDailyRev: 680000,
+        maintDaily: 110000,
+        repReq: 10,
+        repGain: 8
+      },
+      {
+        id: "p3",
+        name: "Plugin Otomasi Toko",
+        desc: "Integrasi stok & order otomatis dengan retensi pengguna stabil.",
+        devWork: 125,
+        baseDailyRev: 1350000,
+        maintDaily: 240000,
+        repReq: 22,
+        repGain: 12
+      },
+      {
+        id: "p4",
+        name: "Cloud Analytics Suite",
+        desc: "Platform analitik skala menengah dengan pendapatan berulang tinggi.",
+        devWork: 195,
+        baseDailyRev: 2500000,
+        maintDaily: 480000,
+        repReq: 38,
+        repGain: 18
+      }
+    ];
+
+    const LOAN_OFFERS = [
+      {
+        id: "l1",
+        name: "Kredit Modal Kerja",
+        desc: "Likuiditas cepat untuk menutupi gaji harian dan operasional jangka pendek.",
+        amount: 5000000,
+        dailyRate: 0.008, // 0.8% per hari
+        termDays: 14,
+        repReq: 0
+      },
+      {
+        id: "l2",
+        name: "Fasilitas Ekspansi Tim",
+        desc: "Pembiayaan menengah untuk rekrutmen dan upgrade infrastruktur studio.",
+        amount: 15000000,
+        dailyRate: 0.0065, // 0.65% per hari
+        termDays: 25,
+        repReq: 12
+      },
+      {
+        id: "l3",
+        name: "Modal Skala Korporasi",
+        desc: "Plafon besar dengan bunga kompetitif untuk akselerasi produk digital.",
+        amount: 35000000,
+        dailyRate: 0.005, // 0.5% per hari
+        termDays: 40,
+        repReq: 25
+      }
+    ];
+
+    const CANDIDATES = [
+      { id: "e1", name: "Raka", role: "Frontend Engineer", power: 10, salary: 250000 },
+      { id: "e2", name: "Nadia", role: "Product Designer & QA", power: 12, salary: 300000 },
+      { id: "e3", name: "Bima", role: "Backend Engineer", power: 18, salary: 460000 },
+      { id: "e4", name: "Salsa", role: "Tech Lead", power: 26, salary: 700000 }
+    ];
+
+    const UPGRADE_DEFS = [
+      {
+        id: "u1",
+        name: "Wellness & Pantry",
+        desc: "Meningkatkan morale tim +8 dan efisiensi kerja +10%.",
+        cost: 2500000,
+        maxLv: 3
+      },
+      {
+        id: "u2",
+        name: "CI/CD & Dev Tooling",
+        desc: "Menambah kapasitas kerja harian tim +6 pts per level.",
+        cost: 5000000,
+        maxLv: 4
+      },
+      {
+        id: "u3",
+        name: "Ekspansi Ruang Kerja",
+        desc: "Menambah slot aktif (proyek/produk) bersamaan (+1 slot per level).",
+        cost: 8500000,
+        maxLv: 3
+      }
+    ];
+
+    const RANDOM_EVENTS = [
+      {
+        title: "Permintaan Perubahan Scope Klien",
+        desc: "Klien meminta tambahan fitur di tengah sprint. Bisa menambah nilai kontrak atau menekan morale tim.",
+        optA: {
+          label: "Setujui (+Rp 1.800.000, Morale -8%)",
+          run: (s) => {
+            s.cash += 1800000;
+            s.morale = clamp(s.morale - 8, 10, 100);
+            addLedger("Tambahan scope klien", 1800000);
+            addLog("Scope tambahan disetujui (+Rp 1.800.000), morale turun 8%.", "warn");
+          }
+        },
+        optB: {
+          label: "Tolak Secara Terukur (Reputasi -2)",
+          run: (s) => {
+            s.reputation = clamp(s.reputation - 2, 0, 100);
+            addLog("Permintaan scope tambahan ditolak; reputasi -2.", "warn");
+          }
+        }
+      },
+      {
+        title: "Lonjakan Trafik Produk Digital",
+        desc: "Produk yang rilis mengalami kenaikan adopsi pengguna secara signifikan.",
+        optA: {
+          label: "Scale Kapasitas (-Rp 2.200.000, Recurring +15%)",
+          run: (s) => {
+            if (s.releasedProducts.length === 0) {
+              s.cash += 1200000;
+              addLedger("Bonus komisi komunitas", 1200000);
+              addLog("Belum ada produk rilis; bonus komunitas +Rp 1.200.000.", "good");
+              return;
+            }
+            s.cash -= 2200000;
+            s.releasedProducts.forEach((p) => {
+              p.dailyRev = Math.round(p.dailyRev * 1.15);
+            });
+            addLedger("Scaling infrastruktur produk", -2200000);
+            addLog("Kapasitas ditingkatkan (-Rp 2.200.000); recurring revenue +15%.", "good");
+          }
+        },
+        optB: {
+          label: "Pertumbuhan Organik (Reputasi +4)",
+          run: (s) => {
+            s.reputation = clamp(s.reputation + 4, 0, 100);
+            addLog("Adopsi organik tercatat; reputasi +4.", "good");
+          }
+        }
+      },
+      {
+        title: "Insiden Gangguan Layanan",
+        desc: "Terjadi penurunan performa layanan pada jam operasional puncak.",
+        optA: {
+          label: "Mitigasi Eksternal (-Rp 1.200.000)",
+          run: (s) => {
+            s.cash -= 1200000;
+            addLedger("Biaya mitigasi insiden", -1200000);
+            addLog("Gangguan tertangani dengan mitigasi eksternal (-Rp 1.200.000).", "bad");
+          }
+        },
+        optB: {
+          label: "Remediasi Internal (Morale -10%, Rep -3)",
+          run: (s) => {
+            s.morale = clamp(s.morale - 10, 10, 100);
+            s.reputation = clamp(s.reputation - 3, 0, 100);
+            addLog("Remediasi dilakukan tim internal; morale -10%, reputasi -3.", "bad");
+          }
+        }
+      }
+    ];
+
+    function createInitialState() {
+      return {
+        companyName: "KinetixOps",
+        day: 1,
+        cash: 10000000,
+        reputation: 10,
+        morale: 85,
+        xp: 0,
+        completedProjects: 0,
+        speed: 1,
+        activeTab: "overview",
+        baseRentDaily: 150000,
+        team: [
+          { id: "starter-1", name: "Dito", role: "Fullstack Engineer", power: 12, salary: 220000 }
+        ],
+        activeProjects: [],
+        buildingProducts: [],
+        releasedProducts: [],
+        activeLoans: [], // { uid, name, principalOriginal, remainingPrincipal, dailyRate, dailyPrincipal, daysLeft, termDays }
+        upgrades: { u1: 0, u2: 0, u3: 0 },
+        cashHistory: [10000000],
+        ledger: [{ day: 1, desc: "Modal awal operasi", amount: 10000000 }],
+        logs: [{ day: 1, text: "KinetixOps aktif dengan modal awal Rp 10.000.000.", type: "good" }],
+        pendingEvent: null,
+        bankrupt: false
+      };
+    }
+
+    let state = loadGame() || createInitialState();
+    let tickAccumulator = 0;
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function formatRp(num) {
+      const sign = num < 0 ? "-" : "";
+      const abs = Math.abs(Math.round(num));
+      return sign + "Rp " + abs.toLocaleString("id-ID");
+    }
+
+    function getLevel() {
+      return Math.floor(state.xp / 100) + 1;
+    }
+
+    function getMaxActiveSlots() {
+      return 2 + (state.upgrades.u3 || 0);
+    }
+
+    function getActiveWorkItemsCount() {
+      return state.activeProjects.length + state.buildingProducts.length;
+    }
+
+    function getTotalRemainingDebt() {
+      return state.activeLoans.reduce((sum, l) => sum + Math.max(0, l.remainingPrincipal), 0);
+    }
+
+    function getDailyLoanPaymentEstimate() {
+      return state.activeLoans.reduce((sum, l) => {
+        const interest = Math.round(l.remainingPrincipal * l.dailyRate);
+        const principal = Math.min(l.remainingPrincipal, l.dailyPrincipal);
+        return sum + principal + interest;
+      }, 0);
+    }
+
+    function getDailyBurn() {
+      const salaries = state.team.reduce((acc, m) => acc + m.salary, 0);
+      const productMaint = state.releasedProducts.reduce((acc, p) => acc + p.maintDaily, 0);
+      const loanDaily = getDailyLoanPaymentEstimate();
+      return state.baseRentDaily + salaries + productMaint + loanDaily;
+    }
+
+    function getDailyProductRecurringIncome() {
+      const repMultiplier = 1 + state.reputation * 0.005;
+      return state.releasedProducts.reduce((sum, p) => sum + p.dailyRev * repMultiplier, 0);
+    }
+
+    function getDailyWorkCapacity() {
+      const teamPower = state.team.reduce((acc, m) => acc + m.power, 0);
+      const toolingBonus = (state.upgrades.u2 || 0) * 6;
+      const moraleFactor = 0.55 + (state.morale / 100) * 0.65;
+      const coffeeFactor = 1 + (state.upgrades.u1 || 0) * 0.1;
+      return Math.max(4, Math.round((teamPower + toolingBonus) * moraleFactor * coffeeFactor));
+    }
+
+    function getEstimatedProjectDailyIncome() {
+      if (state.activeProjects.length === 0) return 0;
+      const totalItems = getActiveWorkItemsCount();
+      const cap = getDailyWorkCapacity();
+      const share = cap / Math.max(1, totalItems);
+      return state.activeProjects.reduce((sum, p) => {
+        const daysLeft = Math.max(1, (p.workTotal - p.workDone) / Math.max(1, share));
+        return sum + p.reward / daysLeft;
+      }, 0);
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 2800);
+    }
+
+    function addLog(text, type = "info") {
+      state.logs.unshift({ day: state.day, text, type });
+      if (state.logs.length > 60) state.logs.pop();
+    }
+
+    function addLedger(desc, amount) {
+      state.ledger.unshift({ day: state.day, desc, amount });
+      if (state.ledger.length > 90) state.ledger.pop();
+    }
+
+    function clearLogs() {
+      state.logs = [{ day: state.day, text: "Log dibersihkan.", type: "info" }];
+      renderAll();
+    }
+
+    function stepDay() {
+      if (state.bankrupt || state.pendingEvent) return;
+
+      state.day += 1;
+
+      // 1. Recurring revenue dari produk digital
+      const recurringIn = Math.round(getDailyProductRecurringIncome());
+      if (recurringIn > 0) {
+        state.cash += recurringIn;
+        addLedger(`Recurring revenue (${state.releasedProducts.length} produk)`, recurringIn);
+        state.releasedProducts.forEach((p) => {
+          p.daysActive += 1;
+        });
+      }
+
+      // 2. Biaya operasional, gaji & maintenance produk
+      const salaries = state.team.reduce((acc, m) => acc + m.salary, 0);
+      const productMaint = state.releasedProducts.reduce((acc, p) => acc + p.maintDaily, 0);
+      const opCost = state.baseRentDaily + salaries + productMaint;
+      state.cash -= opCost;
+      addLedger("Biaya operasional, gaji & maintenance", -opCost);
+
+      // 3. Cicilan & bunga pinjaman bank otomatis
+      if (state.activeLoans.length > 0) {
+        const remainingLoans = [];
+        state.activeLoans.forEach((loan) => {
+          const interest = Math.round(loan.remainingPrincipal * loan.dailyRate);
+          const principalPay = Math.min(loan.remainingPrincipal, loan.dailyPrincipal);
+          const totalDue = principalPay + interest;
+
+          state.cash -= totalDue;
+          loan.remainingPrincipal = Math.max(0, loan.remainingPrincipal - principalPay);
+          loan.daysLeft = Math.max(0, loan.daysLeft - 1);
+
+          addLedger(`Cicilan ${loan.name} (Pokok + Bunga)`, -totalDue);
+
+          if (loan.remainingPrincipal <= 0 || loan.daysLeft <= 0) {
+            addLog(`Pinjaman "${loan.name}" telah lunas sepenuhnya.`, "good");
+          } else {
+            remainingLoans.push(loan);
+          }
+        });
+        state.activeLoans = remainingLoans;
+      }
+
+      // 4. Progres proyek klien & produk yang sedang dibangun
+      const workItemsCount = getActiveWorkItemsCount();
+      const cap = getDailyWorkCapacity();
+
+      if (workItemsCount > 0) {
+        const perItem = cap / workItemsCount;
+
+        const finishedProjects = [];
+        state.activeProjects.forEach((proj) => {
+          proj.workDone += perItem;
+          if (proj.workDone >= proj.workTotal) finishedProjects.push(proj);
+        });
+
+        if (finishedProjects.length > 0) {
+          finishedProjects.forEach((doneProj) => {
+            state.cash += doneProj.reward;
+            state.reputation = clamp(state.reputation + doneProj.repGain, 0, 100);
+            state.xp += Math.round(doneProj.workTotal * 0.6);
+            state.completedProjects += 1;
+            addLedger(`Selesai proyek: ${doneProj.title}`, doneProj.reward);
+            addLog(`Proyek "${doneProj.title}" selesai (+${formatRp(doneProj.reward)}, +${doneProj.repGain} Rep).`, "good");
+          });
+          state.activeProjects = state.activeProjects.filter((p) => p.workDone < p.workTotal);
+        }
+
+        const launchedProducts = [];
+        state.buildingProducts.forEach((prod) => {
+          prod.workDone += perItem;
+          if (prod.workDone >= prod.workTotal) launchedProducts.push(prod);
+        });
+
+        if (launchedProducts.length > 0) {
+          launchedProducts.forEach((doneProd) => {
+            state.releasedProducts.push({
+              uid: "rel_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              name: doneProd.name,
+              version: 1,
+              dailyRev: doneProd.baseDailyRev,
+              maintDaily: doneProd.maintDaily,
+              daysActive: 0
+            });
+            state.reputation = clamp(state.reputation + doneProd.repGain, 0, 100);
+            state.xp += Math.round(doneProd.workTotal * 0.8);
+            addLog(`Produk "${doneProd.name}" rilis (${formatRp(doneProd.baseDailyRev)}/hr base, +${doneProd.repGain} Rep).`, "good");
+          });
+          state.buildingProducts = state.buildingProducts.filter((p) => p.workDone < p.workTotal);
+        }
+      }
+
+      const moraleDelta = workItemsCount > getMaxActiveSlots() ? -3 : (state.upgrades.u1 || 0) > 0 ? 1 : -1;
+      state.morale = clamp(state.morale + moraleDelta, 15, 100);
+
+      state.cashHistory.push(Math.round(state.cash));
+      if (state.cashHistory.length > 30) state.cashHistory.shift();
+
+      if (state.day >= 3 && Math.random() < 0.22) {
+        const ev = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+        state.pendingEvent = ev;
+        state.speed = 0;
+        addLog(`Event aktif: ${ev.title} (Simulasi dijeda).`, "warn");
+      }
+
+      if (state.cash < -3000000) {
+        state.bankrupt = true;
+        state.speed = 0;
+        addLog("Kas melewati batas aman (-Rp 3.000.000). Operasi terhenti.", "bad");
+      }
+
+      if (state.day % 3 === 0) {
+        saveGame(false);
+      }
+    }
+
+    setInterval(() => {
+      if (state.speed === 0 || state.bankrupt || state.pendingEvent) return;
+      tickAccumulator += 0.1;
+      const intervalSec = state.speed === 2 ? 0.9 : 2.2;
+      if (tickAccumulator >= intervalSec) {
+        tickAccumulator = 0;
+        stepDay();
+        renderAll();
+      }
+    }, 100);
+
+    function setSpeed(spd) {
+      if (state.bankrupt) return;
+      if (spd > 0 && state.pendingEvent) {
+        showToast("Selesaikan keputusan event aktif terlebih dahulu.", "warn");
+        return;
+      }
+      state.speed = spd;
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      renderAll();
+    }
+
+    function acceptContract(id) {
+      if (getActiveWorkItemsCount() >= getMaxActiveSlots()) {
+        showToast("Slot kerja aktif sudah penuh.", "warn");
+        return;
+      }
+      const c = AVAILABLE_CONTRACTS.find((x) => x.id === id);
+      if (!c || state.reputation < c.repReq) return;
+
+      state.activeProjects.push({
+        uid: c.id + "_" + Date.now(),
+        title: c.title,
+        workTotal: c.work,
+        workDone: 0,
+        reward: c.reward,
+        repGain: c.repGain
+      });
+      addLog(`Kontrak "${c.title}" dimulai (${c.work} pts).`, "info");
+      showToast(`Proyek "${c.title}" ditambahkan ke antrean.`, "info");
+      renderAll();
+    }
+
+    function startProduct(blueprintId) {
+      if (getActiveWorkItemsCount() >= getMaxActiveSlots()) {
+        showToast("Slot kerja aktif sudah penuh.", "warn");
+        return;
+      }
+      const bp = PRODUCT_BLUEPRINTS.find((x) => x.id === blueprintId);
+      if (!bp || state.reputation < bp.repReq) return;
+
+      const input = document.getElementById("customProductName_" + bp.id);
+      const customName = input && input.value.trim() ? input.value.trim() : bp.name;
+
+      state.buildingProducts.push({
+        uid: bp.id + "_" + Date.now(),
+        blueprintId: bp.id,
+        name: customName,
+        workTotal: bp.devWork,
+        workDone: 0,
+        baseDailyRev: bp.baseDailyRev,
+        maintDaily: bp.maintDaily,
+        repGain: bp.repGain
+      });
+      addLog(`Pengembangan produk "${customName}" dimulai (${bp.devWork} pts).`, "info");
+      showToast(`Produk "${customName}" mulai dibangun.`, "info");
+      renderAll();
+    }
+
+    function patchProduct(uid) {
+      const prod = state.releasedProducts.find((p) => p.uid === uid);
+      if (!prod) return;
+      const patchCost = Math.round(1800000 * Math.pow(1.45, prod.version - 1));
+      if (state.cash < patchCost) {
+        showToast("Kas tidak mencukupi untuk rilis update.", "bad");
+        return;
+      }
+      state.cash -= patchCost;
+      prod.version += 1;
+      prod.dailyRev = Math.round(prod.dailyRev * 1.25);
+      prod.maintDaily = Math.round(prod.maintDaily * 1.12);
+      addLedger(`Rilis ${prod.name} v${prod.version}.0`, -patchCost);
+      addLog(`${prod.name} diperbarui ke v${prod.version}.0 (+25% recurring).`, "good");
+      showToast(`${prod.name} naik ke v${prod.version}.0.`, "good");
+      renderAll();
+    }
+
+    function retireProduct(uid) {
+      const idx = state.releasedProducts.findIndex((p) => p.uid === uid);
+      if (idx === -1) return;
+      const [removed] = state.releasedProducts.splice(idx, 1);
+      addLog(`Produk "${removed.name}" dihentikan.`, "warn");
+      showToast(`Produk "${removed.name}" dihentikan.`, "warn");
+      renderAll();
+    }
+
+    function takeLoan(offerId) {
+      if (state.activeLoans.length >= 2) {
+        showToast("Maksimal 2 fasilitas pinjaman aktif bersamaan.", "warn");
+        return;
+      }
+      const offer = LOAN_OFFERS.find((o) => o.id === offerId);
+      if (!offer || state.reputation < offer.repReq) return;
+
+      const dailyPrincipal = Math.ceil(offer.amount / offer.termDays);
+      state.activeLoans.push({
+        uid: "loan_" + Date.now(),
+        name: offer.name,
+        principalOriginal: offer.amount,
+        remainingPrincipal: offer.amount,
+        dailyRate: offer.dailyRate,
+        dailyPrincipal,
+        daysLeft: offer.termDays,
+        termDays: offer.termDays
+      });
+
+      state.cash += offer.amount;
+      addLedger(`Pencairan ${offer.name}`, offer.amount);
+      addLog(`Pinjaman "${offer.name}" cair (+${formatRp(offer.amount)}, tenor ${offer.termDays} hari).`, "warn");
+      showToast(`Dana ${formatRp(offer.amount)} masuk ke kas.`, "info");
+      renderAll();
+    }
+
+    function payOffLoan(uid) {
+      const idx = state.activeLoans.findIndex((l) => l.uid === uid);
+      if (idx === -1) return;
+      const loan = state.activeLoans[idx];
+      if (state.cash < loan.remainingPrincipal) {
+        showToast("Kas belum cukup untuk pelunasan penuh.", "bad");
+        return;
+      }
+
+      state.cash -= loan.remainingPrincipal;
+      addLedger(`Pelunasan awal ${loan.name}`, -loan.remainingPrincipal);
+      addLog(`Pinjaman "${loan.name}" dilunasi lebih awal (-${formatRp(loan.remainingPrincipal)}).`, "good");
+      state.activeLoans.splice(idx, 1);
+      showToast(`"${loan.name}" berhasil dilunasi.`, "good");
+      renderAll();
+    }
+
+    function hireCandidate(id) {
+      const cand = CANDIDATES.find((x) => x.id === id);
+      if (!cand) return;
+      const signUpFee = cand.salary * 2;
+      if (state.cash < signUpFee) {
+        showToast("Kas tidak cukup untuk biaya awal rekrut.", "bad");
+        return;
+      }
+      state.cash -= signUpFee;
+      state.team.push({
+        id: cand.id + "_" + Date.now(),
+        name: cand.name,
+        role: cand.role,
+        power: cand.power,
+        salary: cand.salary
+      });
+      addLedger(`Onboarding ${cand.name} (${cand.role})`, -signUpFee);
+      addLog(`${cand.name} bergabung sebagai ${cand.role}.`, "good");
+      showToast(`${cand.name} bergabung ke tim.`, "good");
+      renderAll();
+    }
+
+    function fireMember(index) {
+      if (state.team.length <= 1) {
+        showToast("Minimal harus menyisakan 1 anggota tim.", "warn");
+        return;
+      }
+      const removed = state.team.splice(index, 1)[0];
+      state.morale = clamp(state.morale - 4, 15, 100);
+      addLog(`Kontrak ${removed.name} diakhiri.`, "warn");
+      renderAll();
+    }
+
+    function boostMorale() {
+      const cost = 750000;
+      if (state.cash < cost) {
+        showToast("Kas kurang dari Rp 750.000.", "bad");
+        return;
+      }
+      state.cash -= cost;
+      state.morale = clamp(state.morale + 15, 15, 100);
+      addLedger("Program retensi & team bonding", -cost);
+      addLog("Morale tim meningkat +15%.", "good");
+      showToast("Morale tim +15%.", "good");
+      renderAll();
+    }
+
+    function buyUpgrade(id) {
+      const def = UPGRADE_DEFS.find((u) => u.id === id);
+      const curLv = state.upgrades[id] || 0;
+      if (!def || curLv >= def.maxLv) return;
+
+      const price = Math.round(def.cost * Math.pow(1.6, curLv));
+      if (state.cash < price) {
+        showToast("Kas belum mencukupi untuk upgrade.", "bad");
+        return;
+      }
+
+      state.cash -= price;
+      state.upgrades[id] = curLv + 1;
+      if (id === "u1") state.morale = clamp(state.morale + 8, 15, 100);
+
+      addLedger(`Upgrade ${def.name} Lv.${curLv + 1}`, -price);
+      addLog(`${def.name} ditingkatkan ke Level ${curLv + 1}.`, "good");
+      showToast(`${def.name} Level ${curLv + 1} aktif.`, "good");
+      renderAll();
+    }
+
+    function resolveEvent(choiceKey) {
+      if (!state.pendingEvent) return;
+      const opt = state.pendingEvent[choiceKey];
+      if (opt && typeof opt.run === "function") {
+        opt.run(state);
+      }
+      state.pendingEvent = null;
+      state.speed = 1;
+      renderAll();
+    }
+
+    function saveGame(showNotice = true) {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        document.getElementById("saveStatus").textContent =
+          "Saved • Hari ke-" + state.day + " (" + new Date().toLocaleTimeString("id-ID") + ")";
+        if (showNotice) {
+          addLog("Snapshot state disimpan ke localStorage.", "info");
+          showToast("Progress tersimpan.", "info");
+          renderAll();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function exportSave() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kinetixops-day-${state.day}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("File save JSON diunduh.", "info");
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        return { ...createInitialState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function resetGame() {
+      if (!confirm("Reset seluruh progress simulasi ke Hari ke-1?")) return;
+      localStorage.removeItem(SAVE_KEY);
+      state = createInitialState();
+      tickAccumulator = 0;
+      showToast("Simulasi direset ke Hari ke-1.", "info");
+      renderAll();
+    }
+
+    function renderAll() {
+      const burn = getDailyBurn();
+      const recurring = Math.round(getDailyProductRecurringIncome());
+      const estProjIn = getEstimatedProjectDailyIncome();
+      const netDaily = recurring + estProjIn - burn;
+      const cap = getDailyWorkCapacity();
+      const totalDebt = getTotalRemainingDebt();
+
+      document.getElementById("companyNameDisplay").textContent = state.companyName;
+      document.getElementById("dayDisplay").textContent =
+        `Hari ke-${state.day} • Minggu ${Math.ceil(state.day / 7)}`;
+
+      const cashEl = document.getElementById("cashDisplay");
+      cashEl.textContent = formatRp(state.cash);
+      cashEl.className = "val " + (state.cash >= 0 ? "pos" : "neg");
+
+      document.getElementById("recurringDisplay").textContent = "+" + formatRp(recurring);
+      document.getElementById("sideRecurringDisplay").textContent = "+" + formatRp(recurring);
+
+      const netEl = document.getElementById("netDailyDisplay");
+      netEl.textContent = (netDaily >= 0 ? "+" : "") + formatRp(netDaily);
+      netEl.className = "val " + (netDaily >= 0 ? "pos" : "neg");
+
+      document.getElementById("repDisplay").textContent = state.reputation;
+      document.getElementById("moraleDisplay").textContent = state.morale + "%";
+
+      document.getElementById("dailyCapDisplay").textContent = cap + " pts";
+      document.getElementById("burnDisplay").textContent = "-" + formatRp(burn);
+      document.getElementById("debtDisplay").textContent = formatRp(totalDebt);
+      document.getElementById("levelDisplay").textContent = "Lv. " + getLevel();
+
+      document.getElementById("btnPause").classList.toggle("active", state.speed === 0);
+      document.getElementById("btn1x").classList.toggle("active", state.speed === 1);
+      document.getElementById("btn2x").classList.toggle("active", state.speed === 2);
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+
+      renderEventBox();
+      renderLogs();
+      renderWorkspace();
+
+      if (state.activeTab === "overview") {
+        drawCashChart();
+      }
+
+      document.getElementById("statusTicker").textContent = state.bankrupt
+        ? "Status: Insolvent — Klik Reset untuk memulai siklus baru."
+        : state.pendingEvent
+        ? "Status: Awaiting Decision — Simulasi dijeda sementara."
+        : `Status: ${state.speed === 0 ? "Paused" : "Active (" + state.speed + "x)"} • Slots: ${getActiveWorkItemsCount()}/${getMaxActiveSlots()} • Active Loans: ${state.activeLoans.length}/2`;
+    }
+
+    function renderEventBox() {
+      const box = document.getElementById("activeEventContainer");
+      if (!state.pendingEvent) {
+        box.innerHTML = "";
+        return;
+      }
+      const ev = state.pendingEvent;
+      box.innerHTML = `
+        <div class="decision-card">
+          <span class="decision-tag">Operational Decision</span>
+          <div class="decision-title">${ev.title}</div>
+          <p class="decision-desc">${ev.desc}</p>
+          <div class="decision-actions">
+            <button class="btn-primary" onclick="resolveEvent('optA')">${ev.optA.label}</button>
+            <button onclick="resolveEvent('optB')">${ev.optB.label}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLogs() {
+      const list = document.getElementById("logList");
+      list.innerHTML = state.logs
+        .map(
+          (l) => `
+          <div class="feed-entry ${l.type}">
+            <span class="feed-day">Hari ke-${l.day}</span>
+            <div>${l.text}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById("workspace");
+      if (state.activeTab === "overview") ws.innerHTML = viewOverview();
+      else if (state.activeTab === "projects") ws.innerHTML = viewProjects();
+      else if (state.activeTab === "products") ws.innerHTML = viewProducts();
+      else if (state.activeTab === "team") ws.innerHTML = viewTeam();
+      else if (state.activeTab === "upgrades") ws.innerHTML = viewUpgrades();
+      else if (state.activeTab === "loans") ws.innerHTML = viewLoans();
+      else if (state.activeTab === "finance") ws.innerHTML = viewFinance();
+    }
+
+    function viewOverview() {
+      const workCards = [];
+      state.activeProjects.forEach((p) => {
+        const pct = Math.min(100, Math.round((p.workDone / p.workTotal) * 100));
+        workCards.push(`
+          <div class="entity-card">
+            <div>
+              <span class="badge">Klien • ${formatRp(p.reward)}</span>
+              <div class="entity-title">${p.title}</div>
+              <div class="entity-desc num">Progress: ${Math.round(p.workDone)} / ${p.workTotal} pts (${pct}%)</div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `);
+      });
+
+      state.buildingProducts.forEach((pr) => {
+        const pct = Math.min(100, Math.round((pr.workDone / pr.workTotal) * 100));
+        workCards.push(`
+          <div class="entity-card">
+            <div>
+              <span class="badge badge-success">Produk • ${formatRp(pr.baseDailyRev)}/hr</span>
+              <div class="entity-title">${pr.name}</div>
+              <div class="entity-desc num">Build: ${Math.round(pr.workDone)} / ${pr.workTotal} pts (${pct}%)</div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `);
+      });
+
+      const activeHtml =
+        workCards.length === 0
+          ? `<p class="entity-desc">Belum ada proyek atau produk aktif. Pilih item pada menu Proyek Klien atau Produk Digital.</p>`
+          : `<div class="cards-grid">${workCards.join("")}</div>`;
+
+      const recurringTotal = Math.round(getDailyProductRecurringIncome());
+      const totalDebt = getTotalRemainingDebt();
+
+      return `
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">Executive Summary</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <span class="kpi-label">Kas Tersedia</span>
+              <span class="kpi-value ${state.cash >= 0 ? "pos" : "neg"}">${formatRp(state.cash)}</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Recurring Revenue / Hari</span>
+              <span class="kpi-value pos">+${formatRp(recurringTotal)}</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Total Burn Rate / Hari</span>
+              <span class="kpi-value neg">-${formatRp(getDailyBurn())}</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">Sisa Utang Bank</span>
+              <span class="kpi-value ${totalDebt > 0 ? "warn" : ""}">${formatRp(totalDebt)}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Cash Balance Trend</span>
+          </div>
+          <canvas id="cashChart" width="760" height="210"></canvas>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Active Pipeline</span>
+          </div>
+          ${activeHtml}
+        </section>
+      `;
+    }
+
+    function viewProjects() {
+      const full = getActiveWorkItemsCount() >= getMaxActiveSlots();
+      return `
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">Client Contracts</span>
+            <span class="brand-meta">Slot: ${getActiveWorkItemsCount()}/${getMaxActiveSlots()}</span>
+          </div>
+          <div class="cards-grid">
+            ${AVAILABLE_CONTRACTS.map((c) => {
+              const locked = state.reputation < c.repReq;
+              return `
+                <div class="entity-card">
+                  <div>
+                    <span class="badge badge-neutral">Min. Rep ${c.repReq}</span>
+                    <div class="entity-title">${c.title}</div>
+                    <div class="entity-meta">
+                      <span class="entity-desc">Workload: <strong>${c.work} pts</strong></span>
+                      <span class="pos">Payout: ${formatRp(c.reward)} (+${c.repGain} Rep)</span>
+                    </div>
+                  </div>
+                  <div class="card-actions">
+                    <button class="btn-primary" ${locked || full || state.bankrupt ? "disabled" : ""} onclick="acceptContract('${c.id}')">
+                      ${locked ? "Rep Kurang" : full ? "Slot Penuh" : "Ambil Kontrak"}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function viewProducts() {
+      const full = getActiveWorkItemsCount() >= getMaxActiveSlots();
+      const repMult = 1 + state.reputation * 0.005;
+
+      const releasedHtml =
+        state.releasedProducts.length === 0
+          ? `<p class="entity-desc">Belum ada produk digital yang rilis. Bangun produk baru untuk menghasilkan pendapatan berulang.</p>`
+          : `<div class="cards-grid">` +
+            state.releasedProducts
+              .map((p) => {
+                const effDaily = Math.round(p.dailyRev * repMult);
+                const patchCost = Math.round(1800000 * Math.pow(1.45, p.version - 1));
+                return `
+                  <div class="entity-card">
+                    <div>
+                      <span class="badge badge-success">v${p.version}.0 • ${p.daysActive} hr</span>
+                      <div class="entity-title">${p.name}</div>
+                      <div class="entity-meta">
+                        <span class="pos">Recurring: +${formatRp(effDaily)} / hari</span>
+                        <span class="neg">Maintenance: -${formatRp(p.maintDaily)} / hari</span>
+                      </div>
+                    </div>
+                    <div class="card-actions">
+                      <button class="btn-positive" ${state.bankrupt ? "disabled" : ""} onclick="patchProduct('${p.uid}')">
+                        Update (+25% • ${formatRp(patchCost)})
+                      </button>
+                      <button class="btn-danger" onclick="retireProduct('${p.uid}')">Retire</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("") +
+            `</div>`;
+
+      return `
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">Released Digital Products</span>
+            <span class="pos">+${formatRp(Math.round(getDailyProductRecurringIncome()))}/hari</span>
+          </div>
+          ${releasedHtml}
+        </section>
+
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">Product Blueprints</span>
+            <span class="brand-meta">Slot: ${getActiveWorkItemsCount()}/${getMaxActiveSlots()}</span>
+          </div>
+          <div class="cards-grid">
+            ${PRODUCT_BLUEPRINTS.map((bp) => {
+              const locked = state.reputation < bp.repReq;
+              return `
+                <div class="entity-card">
+                  <div>
+                    <span class="badge badge-neutral">Min. Rep ${bp.repReq}</span>
+                    <div class="entity-title">${bp.name}</div>
+                    <p class="entity-desc">${bp.desc}</p>
+                    <div class="entity-meta">
+                      <span class="entity-desc">Build Effort: <strong>${bp.devWork} pts</strong></span>
+                      <span class="pos">Base Recurring: +${formatRp(bp.baseDailyRev)}/hari</span>
+                      <span class="neg">Maint: -${formatRp(bp.maintDaily)}/hari (+${bp.repGain} Rep)</span>
+                    </div>
+                    <div style="margin-top: 8px;">
+                      <input id="customProductName_${bp.id}" type="text" placeholder="Nama produk kustom (opsional)" />
+                    </div>
+                  </div>
+                  <div class="card-actions">
+                    <button class="btn-primary" ${locked || full || state.bankrupt ? "disabled" : ""} onclick="startProduct('${bp.id}')">
+                      ${locked ? "Rep Kurang" : full ? "Slot Penuh" : "Mulai Build"}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function viewLoans() {
+      const maxLoans = 2;
+      const limitReached = state.activeLoans.length >= maxLoans;
+
+      const activeHtml =
+        state.activeLoans.length === 0
+          ? `<p class="entity-desc">Tidak ada pinjaman aktif saat ini.</p>`
+          : `<div class="cards-grid">` +
+            state.activeLoans
+              .map((l) => {
+                const paidPct = Math.round(
+                  ((l.principalOriginal - l.remainingPrincipal) / l.principalOriginal) * 100
+                );
+                const estToday = Math.round(l.dailyPrincipal + l.remainingPrincipal * l.dailyRate);
+                return `
+                  <div class="entity-card">
+                    <div>
+                      <span class="badge badge-warning">Sisa ${l.daysLeft} / ${l.termDays} hari</span>
+                      <div class="entity-title">${l.name}</div>
+                      <div class="entity-meta">
+                        <span class="entity-desc">Sisa Pokok: <strong>${formatRp(l.remainingPrincipal)}</strong></span>
+                        <span class="neg">Cicilan Hari Ini: ~${formatRp(estToday)}</span>
+                        <span class="entity-desc">Bunga Harian: ${(l.dailyRate * 100).toFixed(2)}%</span>
+                      </div>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill warn-fill" style="width:${paidPct}%"></div>
+                    </div>
+                    <div class="card-actions">
+                      <button class="btn-positive" ${state.bankrupt || state.cash < l.remainingPrincipal ? "disabled" : ""} onclick="payOffLoan('${l.uid}')">
+                        Bayar Lunas (${formatRp(l.remainingPrincipal)})
+                      </button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("") +
+            `</div>`;
+
+      return `
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">Active Credit Facilities</span>
+            <span class="brand-meta">Total Utang: ${formatRp(getTotalRemainingDebt())}</span>
+          </div>
+          ${activeHtml}
+        </section>
+
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">Bank Loan Offers (Maks. 2 Aktif)</span>
+            <span class="brand-meta">Aktif: ${state.activeLoans.length}/${maxLoans}</span>
+          </div>
+          <div class="cards-grid">
+            ${LOAN_OFFERS.map((offer) => {
+              const locked = state.reputation < offer.repReq;
+              const estFirstPay = Math.round(offer.amount / offer.termDays + offer.amount * offer.dailyRate);
+              return `
+                <div class="entity-card">
+                  <div>
+                    <span class="badge badge-neutral">Min. Rep ${offer.repReq}</span>
+                    <div class="entity-title">${offer.name}</div>
+                    <p class="entity-desc">${offer.desc}</p>
+                    <div class="entity-meta">
+                      <span class="pos">Plafon: ${formatRp(offer.amount)}</span>
+                      <span class="entity-desc">Bunga: <strong>${(offer.dailyRate * 100).toFixed(2)}% / hari</strong></span>
+                      <span class="entity-desc">Tenor: <strong>${offer.termDays} hari</strong></span>
+                      <span class="neg">Est. Cicilan Awal: ~${formatRp(estFirstPay)}/hr</span>
+                    </div>
+                  </div>
+                  <div class="card-actions">
+                    <button class="btn-primary" ${locked || limitReached || state.bankrupt ? "disabled" : ""} onclick="takeLoan('${offer.id}')">
+                      ${locked ? "Rep Kurang" : limitReached ? "Batas Tercapai" : "Ajukan Pinjaman"}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function viewTeam() {
+      return `
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">Active Roster (${state.team.length})</span>
+            <button class="btn-positive" onclick="boostMorale()">Team Bonding (+15% Morale • Rp 750rb)</button>
+          </div>
+          <div class="cards-grid">
+            ${state.team
+              .map(
+                (m, idx) => `
+              <div class="entity-card">
+                <div>
+                  <span class="badge">${m.role}</span>
+                  <div class="entity-title">${m.name}</div>
+                  <div class="entity-meta">
+                    <span class="entity-desc">Output: <strong>${m.power} pts/hari</strong></span>
+                    <span class="neg">Gaji: ${formatRp(m.salary)} / hari</span>
+                  </div>
+                </div>
+                <div class="card-actions">
+                  <button class="btn-danger" onclick="fireMember(${idx})">Terminate</button>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">Talent Pool (Sign-up = 2x Gaji Harian)</span>
+          </div>
+          <div class="cards-grid">
+            ${CANDIDATES.map(
+              (cand) => `
+              <div class="entity-card">
+                <div>
+                  <span class="badge badge-neutral">${cand.role}</span>
+                  <div class="entity-title">${cand.name}</div>
+                  <div class="entity-meta">
+                    <span class="entity-desc">Output: <strong>${cand.power} pts/hari</strong></span>
+                    <span class="entity-desc">Gaji: ${formatRp(cand.salary)}/hari</span>
+                    <span class="warn">Sign-up: ${formatRp(cand.salary * 2)}</span>
+                  </div>
+                </div>
+                <div class="card-actions">
+                  <button class="btn-primary" ${state.bankrupt ? "disabled" : ""} onclick="hireCandidate('${cand.id}')">Hire</button>
+                </div>
+              </div>
+            `
+            ).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function viewUpgrades() {
+      return `
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">Infrastructure & Capability Upgrades</span>
+          </div>
+          <div class="cards-grid">
+            ${UPGRADE_DEFS.map((u) => {
+              const lv = state.upgrades[u.id] || 0;
+              const isMax = lv >= u.maxLv;
+              const nextCost = Math.round(u.cost * Math.pow(1.6, lv));
+              return `
+                <div class="entity-card">
+                  <div>
+                    <span class="badge">Level ${lv} / ${u.maxLv}</span>
+                    <div class="entity-title">${u.name}</div>
+                    <p class="entity-desc">${u.desc}</p>
+                    <div class="entity-meta">
+                      <span class="warn">${isMax ? "Max Level Reached" : "Cost: " + formatRp(nextCost)}</span>
+                    </div>
+                  </div>
+                  <div class="card-actions">
+                    <button class="btn-primary" ${isMax || state.bankrupt ? "disabled" : ""} onclick="buyUpgrade('${u.id}')">
+                      ${isMax ? "Maxed" : "Upgrade"}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function viewFinance() {
+      return `
+        <section class="panel num">
+          <div class="panel-header">
+            <span class="panel-title">General Ledger</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hari</th>
+                  <th>Deskripsi Transaksi</th>
+                  <th>Nominal</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.ledger
+                  .map(
+                    (row) => `
+                  <tr>
+                    <td>Hari ${row.day}</td>
+                    <td>${row.desc}</td>
+                    <td class="${row.amount >= 0 ? "pos" : "neg"}">
+                      ${row.amount >= 0 ? "+" : ""}${formatRp(row.amount)}
+                    </td>
+                  </tr>
+                `
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function drawCashChart() {
+      const canvas = document.getElementById("cashChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const data = state.cashHistory;
+      if (data.length < 2) return;
+
+      const minVal = Math.min(...data, 0);
+      const maxVal = Math.max(...data, 1000000);
+      const padX = 52;
+      const padY = 24;
+      const plotW = w - padX * 2;
+      const plotH = h - padY * 2;
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padY + (plotH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(w - padX, y);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      data.forEach((val, idx) => {
+        const x = padX + (idx / (data.length - 1)) * plotW;
+        const norm = (val - minVal) / (maxVal - minVal || 1);
+        const y = padY + plotH - norm * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px Inter, sans-serif";
+      ctx.fillText(formatRp(maxVal), 6, padY + 4);
+      ctx.fillText(formatRp(minVal), 6, h - padY + 4);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
